@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generation Geniuses | The Reading Escape Room</title>
+    <!-- Google Fonts: Merriweather (Editorial Serif) & Inter (Clean Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        ivory: '#F8F9FA',
+                        navy: '#1E2A38',
+                        navyLight: '#2B3B4E',
+                        amberCup: '#B45309',
+                        amberSoft: '#FEF3C7',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F9FA;
+            color: #1E2A38;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .font-editorial {
+            font-family: 'Merriweather', serif;
+        }
+
+        /* Dynamic background for Slide 1 photo harmonization */
+        #dynamic-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: #F8F9FA;
+            transition: background 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Subtle Ivy League library grid texture */
+        #library-texture {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.45;
+            background-image: radial-gradient(rgba(30, 42, 56, 0.06) 1px, transparent 0);
+            background-size: 28px 28px;
+        }
+
+        /* Slide transitions */
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 1.25rem 5.5rem 1.25rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px) scale(0.99);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0.55s;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            z-index: 10;
+        }
+
+        /* Crisp white editorial cards */
+        .editorial-card {
+            background: #FFFFFF;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(30, 42, 56, 0.08);
+            box-shadow: 0 14px 36px -12px rgba(30, 42, 56, 0.10),
+                        0 4px 12px -4px rgba(0, 0, 0, 0.03);
+            position: relative;
+        }
+
+        .editorial-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 2rem;
+            right: 2rem;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #1E2A38, #B45309, transparent);
+            border-radius: 9999px;
+            opacity: 0.7;
+        }
+
+        /* Deep collegiate navy accent panels */
+        .navy-panel {
+            background: linear-gradient(155deg, #1E2A38 0%, #16202C 60%, #101822 100%);
+            border: 1px solid rgba(180, 83, 9, 0.45);
+            border-radius: 1.5rem;
+            color: #F8F9FA;
+            box-shadow: 0 18px 40px -12px rgba(30, 42, 56, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .navy-panel::after {
+            content: '';
+            position: absolute;
+            inset: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1rem;
+            pointer-events: none;
+        }
+
+        /* Dark mode adaptation on Slide 1 when dark photo bg is active */
+        .hero-dark-mode {
+            color: #F8F9FA !important;
+        }
+        .hero-dark-mode .hero-muted {
+            color: rgba(248, 249, 250, 0.85) !important;
+        }
+        .hero-dark-mode .hero-badge {
+            background: rgba(255, 255, 255, 0.14) !important;
+            color: #FDE68A !important;
+            border-color: rgba(253, 230, 138, 0.35) !important;
+        }
+        .hero-dark-mode .member-btn {
+            background: rgba(255, 255, 255, 0.12) !important;
+            border-color: rgba(255, 255, 255, 0.28) !important;
+            color: #F8F9FA !important;
+            backdrop-filter: blur(8px);
+        }
+        .hero-dark-mode .member-btn:hover,
+        .hero-dark-mode .member-btn.selected {
+            background: rgba(255, 255, 255, 0.25) !important;
+            border-color: #FDE68A !important;
+        }
+        .hero-dark-mode .supervisor-box {
+            background: rgba(255, 255, 255, 0.11) !important;
+            border-color: rgba(255, 255, 255, 0.26) !important;
+            color: #F8F9FA !important;
+        }
+        .hero-dark-mode .image-frame {
+            border-color: rgba(255, 255, 255, 0.28) !important;
+            background: rgba(0, 0, 0, 0.28) !important;
+            box-shadow: 0 22px 52px rgba(0, 0, 0, 0.5) !important;
+        }
+
+        /* Navigation dots */
+        .dot-btn {
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            background: rgba(30, 42, 56, 0.22);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+        }
+        .dot-btn.active {
+            width: 26px;
+            background: #B45309;
+        }
+        .nav-bar-dark .dot-btn {
+            background: rgba(255, 255, 255, 0.35);
+        }
+        .nav-bar-dark .dot-btn.active {
+            background: #FDE68A;
+        }
+        .nav-bar-dark .nav-btn {
+            background: rgba(255, 255, 255, 0.14);
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.28);
+        }
+        .nav-bar-dark .nav-counter {
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        /* Clean custom scrollbar */
+        .slide::-webkit-scrollbar { width: 6px; }
+        .slide::-webkit-scrollbar-track { background: transparent; }
+        .slide::-webkit-scrollbar-thumb { background: rgba(30, 42, 56, 0.18); border-radius: 9999px; }
+
+        /* Timeline grid inside Slide 4 */
+        .seq-row {
+            display: grid;
+            grid-template-columns: 32px 20px 1fr;
+            gap: 10px;
+            align-items: start;
+        }
+        .seq-track {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+        }
+        .seq-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            background: #B45309;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+        .seq-line {
+            width: 2px;
+            flex-grow: 1;
+            min-height: 18px;
+            background: rgba(255, 255, 255, 0.2);
+            margin: 3px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dynamic background layers -->
+    <div id="dynamic-bg"></div>
+    <div id="library-texture"></div>
+
+    <!-- Top progress bar -->
+    <div class="fixed top-0 inset-x-0 h-1 z-50 bg-black/5">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-[#1E2A38] via-[#B45309] to-[#1E2A38] transition-all duration-500" style="width: 11.11%;"></div>
+    </div>
+
+    <!-- Side navigation dots (desktop wide) -->
+    <nav id="side-dots" class="hidden xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col gap-3 items-center"></nav>
+
+    <!-- Slides container -->
+    <main id="slides-container" class="relative w-full h-screen">
+
+        <!-- ===================================================== -->
+        <!-- SLIDE 1: Team Intro & Cover                           -->
+        <!-- ===================================================== -->
+        <section class="slide active" id="slide-1">
+            <div id="hero-wrapper" class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-4 transition-colors duration-500">
+                
+                <!-- Left Column: Project & Team Info -->
+                <div class="lg:col-span-7 space-y-6 text-left">
+                    <div class="space-y-3">
+                        <span class="hero-badge inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#1E2A38]/8 text-[#B45309] border border-[#B45309]/25 transition-colors">
+                            Project 6 • Unit 3: Leisure Time • Generation Geniuses (عباقرة الجيل)
+                        </span>
+                        <h1 class="font-editorial text-3xl sm:text-5xl lg:text-[3.2rem] font-black leading-tight tracking-tight">
+                            The Reading Escape Room
+                        </h1>
+                        <p class="hero-muted text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl font-medium">
+                            Designing a puzzle sequence that encourages teenagers to read closely rather than guess answers.
+                        </p>
+                    </div>
+
+                    <!-- Interactive Team Roster -->
+                    <div class="space-y-3">
+                        <h2 class="hero-muted text-xs font-bold uppercase tracking-wider text-slate-500">
+                            Research Team (Hover or click a name to preview)
+                        </h2>
+                        <div id="students-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <!-- Generated via JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Supervisor Box -->
+                    <div id="supervisor-card"
+                         role="button"
+                         tabindex="0"
+                         class="supervisor-box p-4 rounded-2xl border border-[#1E2A38]/15 bg-white/90 backdrop-blur-sm transition-all duration-300 flex items-center justify-between gap-4 cursor-pointer hover:shadow-md">
+                        <div>
+                            <p class="hero-muted text-xs font-bold uppercase tracking-wider text-[#B45309] mb-0.5">Project Supervisor</p>
+                            <p class="text-lg sm:text-xl font-bold">Miss Amira <span class="text-sm font-medium opacity-75">(ميس أميرة)</span></p>
+                        </div>
+                        <span class="text-xs px-3 py-1.5 rounded-full bg-[#F8F9FA] border border-[#1E2A38]/15 text-[#1E2A38] font-bold">
+                            View Card
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Right Column: Photo Preview Frame -->
+                <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                    <div id="preview-frame" class="image-frame w-full max-w-sm aspect-[3/4] max-h-[460px] rounded-3xl border-2 border-[#1E2A38]/15 bg-white shadow-xl overflow-hidden flex flex-col items-center justify-center relative transition-all duration-500">
+                        
+                        <img id="member-image"
+                             src=""
+                             alt=""
+                             class="w-full h-full object-cover object-center opacity-0 scale-105 transition-all duration-500 absolute inset-0 pointer-events-none" />
+                        
+                        <div id="image-overlay-caption" class="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white opacity-0 transition-opacity duration-500">
+                            <p id="caption-role" class="text-xs text-amber-300 font-semibold uppercase tracking-wide"></p>
+                            <p id="caption-name" class="text-xl font-bold"></p>
+                        </div>
+
+                        <!-- Placeholder when no photo is available -->
+                        <div id="member-placeholder" class="p-8 text-center flex flex-col items-center justify-center gap-4 transition-opacity duration-300">
+                            <div class="w-20 h-20 rounded-full bg-[#F8F9FA] border border-[#1E2A38]/15 flex items-center justify-center text-[#1E2A38]">
+                                <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p id="placeholder-text" class="font-editorial text-lg font-bold text-[#1E2A38]">Generation Geniuses</p>
+                                <p class="text-xs text-slate-500 mt-1">Hover over any team member to reveal their card</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SLIDE 2: Introduction & Main Driving Question         -->
+        <!-- Visual Left | Content Card Right                      -->
+        <!-- ===================================================== -->
+        <section class="slide" id="slide-2">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-4">
+                
+                <!-- Visual Left -->
+                <div class="lg:col-span-5 order-2 lg:order-1 flex items-center justify-center">
+                    <div class="navy-panel w-full p-8 text-center space-y-6">
+                        <div class="mx-auto w-24 h-24 rounded-full bg-white/10 border border-[#B45309]/50 flex items-center justify-center">
+                            <!-- Clean inline SVG: Locked Book & Magnifying Glass -->
+                            <svg class="w-12 h-12 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+                            </svg>
+                        </div>
+                        <div class="space-y-2">
+                            <p class="text-xs uppercase tracking-widest text-amber-300 font-bold">Paradigm Shift</p>
+                            <div class="flex items-center justify-center gap-3 text-sm font-semibold">
+                                <span class="px-3 py-1.5 rounded-lg bg-white/10 text-white/80 line-through">Passive Guesser</span>
+                                <span class="text-amber-400">→</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-[#B45309] text-white">Active Detective</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-white/75 leading-relaxed">
+                            Progression is directly tied to accuracy and textual evidence—random trial and error keeps the lock shut.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card Right -->
+                <div class="lg:col-span-7 order-1 lg:order-2 editorial-card p-6 sm:p-8 lg:p-10 space-y-5">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-[#1E2A38] text-white font-bold flex items-center justify-center text-sm shadow-sm">2</span>
+                        <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1E2A38]">Introduction & Driving Question</h2>
+                    </div>
+                    <p class="text-[#1E2A38] text-sm sm:text-base leading-relaxed">
+                        When teenagers face traditional comprehension worksheets, many scan quickly for keywords and guess the most likely answer. This strips away curiosity, empathy, and the problem-solving satisfaction of great stories.
+                    </p>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Transforming reading into a <strong>Reading Escape Room</strong> shifts the student into an <strong>active detective</strong> who must unlock meaning step by step—moving from character motives to plot sequencing, contextual vocabulary, and evidence-based inference.
+                    </p>
+                    <div class="p-5 rounded-2xl bg-[#F8F9FA] border-l-4 border-[#B45309] space-y-1.5">
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">Main Driving Question</p>
+                        <p class="font-editorial text-[#1E2A38] font-bold text-base sm:text-lg leading-relaxed">
+                            “Which puzzle sequence could encourage teenagers to read closely rather than guess answers?”
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SLIDE 3: Lock 1 — Character Clues                     -->
+        <!-- Content Card Left | Interactive Quotes Visual Right   -->
+        <!-- ===================================================== -->
+        <section class="slide" id="slide-3">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-4">
+                
+                <!-- Card Left -->
+                <div class="lg:col-span-7 editorial-card p-6 sm:p-8 lg:p-10 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-[#B45309] text-white font-bold flex items-center justify-center text-sm shadow-sm">3</span>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">Lock 1 • Opening Stage</p>
+                            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1E2A38]">Character Clues</h2>
+                        </div>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-500">How can clues about characters test careful understanding of a text?</p>
+                    <p class="text-[#1E2A38] text-sm sm:text-base leading-relaxed">
+                        Surface-level trivia (such as a character’s name or hair color) lets students skim. To reward close reading, character locks must focus on <strong>motivations, shifting relationships, internal contradictions, and dialogue attribution</strong>.
+                    </p>
+                    <div class="p-4 rounded-2xl bg-[#F8F9FA] border border-[#1E2A38]/10 space-y-2 text-sm">
+                        <h3 class="font-bold text-[#1E2A38]">Strategy: “Who Said It and Why?” (Character Profile Lock)</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            Students match 3–4 anonymous quotes or actions to the right character <strong>and</strong> the specific emotion driving that moment—distinguishing subtle nuances (e.g., hiding a letter out of <em>loyalty</em> vs. <em>fear</em>).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Right: Interactive Quote-to-Motive Matcher -->
+                <div class="lg:col-span-5 navy-panel p-6 sm:p-7 space-y-4">
+                    <div class="text-center border-b border-white/15 pb-3">
+                        <p class="text-xs uppercase tracking-widest text-amber-300 font-bold">Mini-Lock Example</p>
+                        <h3 class="font-editorial text-lg font-bold text-white mt-1">Match the Action to the Motive</h3>
+                    </div>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-3.5 rounded-xl bg-white/10 border border-white/15 flex items-center justify-between gap-3">
+                            <span class="text-white/90 italic">“I burned the letter before dawn so no one would ever read her name.”</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold shrink-0">Loyalty</span>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-white/10 border border-white/15 flex items-center justify-between gap-3">
+                            <span class="text-white/90 italic">“I hid the envelope under the loose board the moment the knock came.”</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold shrink-0">Fear</span>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-white/10 border border-white/15 flex items-center justify-between gap-3">
+                            <span class="text-white/90 italic">“I left the seal unbroken—I needed them to know I didn’t peek.”</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold shrink-0">Trust</span>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-white/60 text-center">Both hide a letter—only careful reading reveals why.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SLIDE 4: Lock 2 — Events & Sequence                   -->
+        <!-- Timeline Visual Left | Content Card Right             -->
+        <!-- ===================================================== -->
+        <section class="slide" id="slide-4">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-4">
+                
+                <!-- Visual Left: Timeline Reconstruction + 720 Permutations Badge -->
+                <div class="lg:col-span-5 order-2 lg:order-1 navy-panel p-6 sm:p-7 space-y-5">
+                    <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                        <div>
+                            <p class="text-xs uppercase tracking-widest text-amber-300 font-bold">Timeline Lock</p>
+                            <h3 class="font-editorial text-lg font-bold text-white">6-Event Chain</h3>
+                        </div>
+                        <div class="px-3 py-1.5 rounded-xl bg-[#B45309] text-white text-center shadow">
+                            <p class="text-lg font-extrabold leading-none">720</p>
+                            <p class="text-[10px] uppercase tracking-wider opacity-90">6! Permutations</p>
+                        </div>
+                    </div>
+
+                    <div class="text-xs space-y-1">
+                        <div class="seq-row">
+                            <span class="font-bold text-amber-300 pt-1">01</span>
+                            <div class="seq-track"><span class="seq-dot"></span><span class="seq-line"></span></div>
+                            <div class="pb-2 text-white/90"><strong>Flashback:</strong> “Two hours earlier...”</div>
+                        </div>
+                        <div class="seq-row">
+                            <span class="font-bold text-amber-300 pt-1">02</span>
+                            <div class="seq-track"><span class="seq-dot"></span><span class="seq-line"></span></div>
+                            <div class="pb-2 text-white/90"><strong>Trigger:</strong> Strange message discovered</div>
+                        </div>
+                        <div class="seq-row">
+                            <span class="font-bold text-amber-300 pt-1">03</span>
+                            <div class="seq-track"><span class="seq-dot"></span><span class="seq-line"></span></div>
+                            <div class="pb-2 text-white/90"><strong>Turning Point:</strong> Door left unlocked</div>
+                        </div>
+                        <div class="seq-row">
+                            <span class="font-bold text-amber-300 pt-1">04</span>
+                            <div class="seq-track"><span class="seq-dot"></span><span class="seq-line"></span></div>
+                            <div class="pb-2 text-white/90"><strong>Delayed Reaction:</strong> Key found at dawn</div>
+                        </div>
+                        <div class="seq-row">
+                            <span class="font-bold text-amber-300 pt-1">05</span>
+                            <div class="seq-track"><span class="seq-dot"></span></div>
+                            <div class="text-amber-300 font-bold">Passcode Digit Revealed → [3 - 1 - 4 - 2 - 6 - 5]</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Right -->
+                <div class="lg:col-span-7 order-1 lg:order-2 editorial-card p-6 sm:p-8 lg:p-10 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-[#1E2A38] text-white font-bold flex items-center justify-center text-sm shadow-sm">4</span>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">Lock 2 • Plot Architecture</p>
+                            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1E2A38]">Events & Sequence</h2>
+                        </div>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-500">How can events and sequence clues encourage students to follow a text closely?</p>
+                    <p class="text-[#1E2A38] text-sm sm:text-base leading-relaxed">
+                        Skimmers often confuse cause and effect or miss flashbacks. A <strong>Timeline Reconstruction Lock</strong> or <strong>Cause-and-Effect Chain</strong> requires arranging 5–6 closely spaced events into exact chronological story order.
+                    </p>
+                    <div class="p-4 rounded-2xl bg-[#FEF3C7]/60 border-l-4 border-[#B45309] text-sm text-[#1E2A38]">
+                        <strong>Why it defeats guessing:</strong> With 6 events, there are <strong>720 possible permutations</strong>. Students are mathematically compelled to verify temporal markers like <em>“two hours earlier”</em> or <em>“the following dawn”</em> inside the text.
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SLIDE 5: Lock 3 — Contextual Vocabulary               -->
+        <!-- Content Card Left | "SHARP" Graphic Card Right        -->
+        <!-- ===================================================== -->
+        <section class="slide" id="slide-5">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-4">
+                
+                <!-- Card Left -->
+                <div class="lg:col-span-7 editorial-card p-6 sm:p-8 lg:p-10 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-[#B45309] text-white font-bold flex items-center justify-center text-sm shadow-sm">5</span>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">Lock 3 • Tone & Meaning</p>
+                            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1E2A38]">Contextual Vocabulary</h2>
+                        </div>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-500">How can vocabulary clues require readers to use context?</p>
+                    <p class="text-[#1E2A38] text-sm sm:text-base leading-relaxed">
+                        Traditional definition-matching lists can be bypassed with dictionary apps. Escape room vocabulary locks target <strong>polysemous words</strong> (multiple meanings), idioms, and tone-shifting verbs where <strong>only the surrounding paragraph</strong> reveals the exact sense.
+                    </p>
+                    <div class="p-4 rounded-2xl bg-[#F8F9FA] border border-[#1E2A38]/10 text-sm space-y-1.5">
+                        <p class="font-bold text-[#1E2A38]">Redacted Context Cipher</p>
+                        <p class="text-slate-600">Three key sentences appear with missing words. Players must verify collocation, connotation, and grammar in the passage to reveal the hidden code.</p>
+                    </div>
+                </div>
+
+                <!-- Visual Right: 4 Meanings of "SHARP" -->
+                <div class="lg:col-span-5 navy-panel p-6 sm:p-7 space-y-4">
+                    <div class="text-center border-b border-white/15 pb-3">
+                        <p class="text-xs uppercase tracking-widest text-amber-300 font-bold">Polysemous Word Lock</p>
+                        <h3 class="font-editorial text-2xl font-black tracking-wider text-white mt-1">“SHARP”</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-center text-xs sm:text-sm">
+                        <div class="p-4 rounded-xl bg-white/10 border border-white/15">
+                            <p class="font-bold text-amber-300">Intelligent</p>
+                            <p class="text-[11px] text-white/75 mt-1">“A sharp detective”</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white/10 border border-white/15">
+                            <p class="font-bold text-amber-300">Painfully Cold</p>
+                            <p class="text-[11px] text-white/75 mt-1">“A sharp winter wind”</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white/10 border border-white/15">
+                            <p class="font-bold text-amber-300">Abrupt Tone</p>
+                            <p class="text-[11px] text-white/75 mt-1">“A sharp reply”</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white/10 border border-white/15">
+                            <p class="font-bold text-amber-300">Physically Pointed</p>
+                            <p class="text-[11px] text-white/75 mt-1">“A sharp blade”</p>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-white/65 text-center">Without reading the full paragraph, any synonym looks plausible.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SLIDE 6: Lock 4 — Inference & Evidence                -->
+        <!-- Two-Key Lock Diagram Left | Content Card Right        -->
+        <!-- ===================================================== -->
+        <section class="slide" id="slide-6">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-4">
+                
+                <!-- Visual Left: Two-Key Evidence Lock Diagram -->
+                <div class="lg:col-span-5 order-2 lg:order-1 navy-panel p-7 text-center space-y-5">
+                    <p class="text-xs uppercase tracking-widest text-amber-300 font-bold">Two-Part Evidence Lock</p>
+                    <div class="space-y-3">
+                        <div class="p-4 rounded-xl bg-white/10 border border-white/20 flex items-center gap-3 text-left">
+                            <span class="w-8 h-8 rounded-lg bg-[#B45309] text-white font-bold flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <p class="font-bold text-sm text-white">Accurate Claim</p>
+                                <p class="text-[11px] text-white/75">Select the implied motive or theme</p>
+                            </div>
+                        </div>
+                        <div class="text-amber-400 font-black text-xl">+</div>
+                        <div class="p-4 rounded-xl bg-white/10 border border-white/20 flex items-center gap-3 text-left">
+                            <span class="w-8 h-8 rounded-lg bg-[#B45309] text-white font-bold flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <p class="font-bold text-sm text-white">Exact Textual Proof</p>
+                                <p class="text-[11px] text-white/75">Paragraph / line number or quote code</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-2">
+                        <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold text-sm">
+                            <span>🔓 Lock Opens Only With Both</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Right -->
+                <div class="lg:col-span-7 order-1 lg:order-2 editorial-card p-6 sm:p-8 lg:p-10 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-[#1E2A38] text-white font-bold flex items-center justify-center text-sm shadow-sm">6</span>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">Lock 4 • Deep Reasoning</p>
+                            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1E2A38]">Inference & Evidence</h2>
+                        </div>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-500">How can inference puzzles encourage students to support answers with evidence?</p>
+                    <p class="text-[#1E2A38] text-sm sm:text-base leading-relaxed">
+                        Inference is the highest-order skill—and where guessing is most tempting. A <strong>Two-Part Evidence Lock</strong> pairs every claim with a mandatory line/paragraph citation: guessing the right answer with weak proof keeps the lock shut.
+                    </p>
+                    <div class="p-4 rounded-2xl bg-[#F8F9FA] border border-[#1E2A38]/10 text-sm">
+                        <p class="font-bold text-[#1E2A38] mb-1">Alternative: “Two Truths and a Misreading”</p>
+                        <p class="text-slate-600 leading-relaxed">Three plausible-sounding statements appear, but only one is truly supported by clues inside the text rather than stereotypes or assumptions.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SLIDE 7: Lock 5 — Playtesting                         -->
+        <!-- Content Card Left | 3-Step Diagnostic Right           -->
+        <!-- ===================================================== -->
+        <section class="slide" id="slide-7">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-4">
+                
+                <!-- Card Left -->
+                <div class="lg:col-span-7 editorial-card p-6 sm:p-8 lg:p-10 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-[#B45309] text-white font-bold flex items-center justify-center text-sm shadow-sm">7</span>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">Lock 5 • Quality Assurance</p>
+                            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1E2A38]">Playtesting & Validity</h2>
+                        </div>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-500">How can testing the puzzles reveal whether they reward close reading rather than guessing?</p>
+                    <p class="text-[#1E2A38] text-sm sm:text-base leading-relaxed">
+                        Even creative escape rooms can contain hidden flaws—like predictable code patterns or clues solvable by general knowledge. Systematic playtesting guarantees that <strong>every lock genuinely requires returning to the text</strong>.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-[#F8F9FA] border border-[#1E2A38]/10">
+                            <p class="font-bold text-[#1E2A38]">Cold Read</p>
+                            <p class="text-slate-600 mt-0.5">Rewrite if solvable without the story.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[#F8F9FA] border border-[#1E2A38]/10">
+                            <p class="font-bold text-[#1E2A38]">Text-Return</p>
+                            <p class="text-slate-600 mt-0.5">Track page-turning & line-pointing.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[#F8F9FA] border border-[#1E2A38]/10">
+                            <p class="font-bold text-[#1E2A38]">Error Patterns</p>
+                            <p class="text-slate-600 mt-0.5">Fix unclear instructions immediately.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Right: 3-Step Diagnostic Checklist -->
+                <div class="lg:col-span-5 navy-panel p-6 sm:p-7 space-y-4">
+                    <div class="border-b border-white/15 pb-3">
+                        <p class="text-xs uppercase tracking-widest text-amber-300 font-bold">Diagnostic Checklist</p>
+                        <h3 class="font-editorial text-lg font-bold text-white mt-0.5">3 Playtest Checks</h3>
+                    </div>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-3.5 rounded-xl bg-white/10 border border-white/15 flex items-start gap-3">
+                            <span class="text-emerald-400 font-bold mt-0.5">✓</span>
+                            <div>
+                                <p class="font-bold text-white">1. The “Cold Read” Test</p>
+                                <p class="text-white/75 text-xs mt-0.5">A volunteer who hasn't read the text tries solving using only logic or grammar.</p>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-white/10 border border-white/15 flex items-start gap-3">
+                            <span class="text-emerald-400 font-bold mt-0.5">✓</span>
+                            <div>
+                                <p class="font-bold text-white">2. Timed Observation</p>
+                                <p class="text-white/75 text-xs mt-0.5">Observe how often players flip back to check wording and debate evidence.</p>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-white/10 border border-white/15 flex items-start gap-3">
+                            <span class="text-emerald-400 font-bold mt-0.5">✓</span>
+                            <div>
+                                <p class="font-bold text-white">3. Error-Pattern Analysis</p>
+                                <p class="text-white/75 text-xs mt-0.5">Log wrong codes to separate confusing instructions from productive re-reading.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SLIDE 8: Blueprint Table & Conclusion                 -->
+        <!-- ===================================================== -->
+        <section class="slide" id="slide-8">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto py-4">
+                
+                <!-- Table Left -->
+                <div class="lg:col-span-8 editorial-card p-5 sm:p-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-8 h-8 rounded-xl bg-[#1E2A38] text-white font-bold flex items-center justify-center text-sm">8</span>
+                        <h2 class="font-editorial text-xl sm:text-2xl font-bold text-[#1E2A38]">Puzzle Sequence Blueprint</h2>
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-[#1E2A38]/15">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-[#1E2A38] text-white font-bold">
+                                <tr>
+                                    <th class="p-2.5">Stage / Lock</th>
+                                    <th class="p-2.5">Reading Skill</th>
+                                    <th class="p-2.5">Mechanic</th>
+                                    <th class="p-2.5">Prevents Guessing</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white text-[#1E2A38]">
+                                <tr>
+                                    <td class="p-2.5 font-bold">Lock 1: Characters</td>
+                                    <td class="p-2.5">Motives & dialogue</td>
+                                    <td class="p-2.5">Anonymous quote matching</td>
+                                    <td class="p-2.5">Distinguishes subtle reasons</td>
+                                </tr>
+                                <tr class="bg-[#F8F9FA]">
+                                    <td class="p-2.5 font-bold">Lock 2: Sequence</td>
+                                    <td class="p-2.5">Chronology & causality</td>
+                                    <td class="p-2.5">6-event timeline code</td>
+                                    <td class="p-2.5">720 permutations</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold">Lock 3: Vocabulary</td>
+                                    <td class="p-2.5">Context & tone</td>
+                                    <td class="p-2.5">Polysemous / redacted cipher</td>
+                                    <td class="p-2.5">Context verifies exact fit</td>
+                                </tr>
+                                <tr class="bg-[#F8F9FA]">
+                                    <td class="p-2.5 font-bold">Lock 4: Inference</td>
+                                    <td class="p-2.5">Evidence reasoning</td>
+                                    <td class="p-2.5">Claim + line proof lock</td>
+                                    <td class="p-2.5">Right guess ≠ proof</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold">Lock 5: Playtest</td>
+                                    <td class="p-2.5">Validity & reflection</td>
+                                    <td class="p-2.5">Cold-read & error review</td>
+                                    <td class="p-2.5">Confirms text dependency</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Conclusion Right -->
+                <div class="lg:col-span-4 editorial-card p-6 sm:p-7 space-y-4">
+                    <h3 class="font-editorial text-xl font-bold text-[#1E2A38]">Conclusion</h3>
+                    <p class="text-slate-700 text-sm leading-relaxed">
+                        A Reading Escape Room works when every lock rewards <strong>attention to detail, narrative logic, and textual proof</strong>—moving from character motives to timeline order, contextual vocabulary, inference, and playtesting.
+                    </p>
+                    <p class="text-[#1E2A38] text-sm font-medium bg-[#FEF3C7]/60 p-4 rounded-xl border-l-4 border-[#B45309] leading-relaxed">
+                        Close reading stops feeling like a worksheet chore and becomes the <strong>key that unlocks the adventure</strong>.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SLIDE 9: References & AI Acknowledgment (Centered)    -->
+        <!-- ===================================================== -->
+        <section class="slide" id="slide-9">
+            <div class="w-full max-w-3xl mx-auto my-auto py-4">
+                <div class="editorial-card p-8 sm:p-10 space-y-6 text-left">
+                    <div class="text-center space-y-2 border-b border-slate-200 pb-5">
+                        <span class="inline-block w-10 h-10 rounded-2xl bg-[#1E2A38] text-white font-bold leading-10 text-base shadow-sm">9</span>
+                        <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1E2A38]">References</h2>
+                    </div>
+
+                    <ul class="space-y-4 text-[#1E2A38] text-sm sm:text-base leading-relaxed">
+                        <li class="flex items-start gap-3">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#B45309] mt-2 shrink-0"></span>
+                            <span><strong>Curriculum Project Brief:</strong> Unit 3 - Leisure Time (Reading for Enjoyment and Problem-solving), Project 6: <em>The Reading Escape Room</em>.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#B45309] mt-2 shrink-0"></span>
+                            <span><strong>Beers, K. & Probst, R. E.:</strong> <em>Notice & Note: Strategies for Close Reading</em> — frameworks for character analysis, textual evidence, and questioning strategies.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#B45309] mt-2 shrink-0"></span>
+                            <span><strong>Nicholson, S.:</strong> <em>Peeking Behind the Locked Door: A Survey of Escape Room Facilities</em> — foundational design principles for sequential puzzles and playtesting.</span>
+                        </li>
+                    </ul>
+
+                    <div class="p-4 rounded-2xl bg-[#F8F9FA] border border-slate-200 mt-4">
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#B45309] mb-1">AI Usage Acknowledgment</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Artificial intelligence was used to assist in structuring, formatting, and proofreading this document for spelling and grammatical accuracy.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Fixed Navigation Bar -->
+    <footer id="nav-bar" class="fixed bottom-4 inset-x-0 z-50 flex items-center justify-center px-4 pointer-events-none">
+        <div class="pointer-events-auto flex items-center gap-3 sm:gap-5 px-4 py-2.5 rounded-full bg-white/90 backdrop-blur-md shadow-lg border border-[#1E2A38]/12 transition-all duration-500">
+            
+            <button id="prev-btn" class="nav-btn px-4 py-1.5 rounded-full text-sm font-bold border border-[#1E2A38]/20 bg-white hover:bg-[#F8F9FA] text-[#1E2A38] transition disabled:opacity-40 disabled:cursor-not-allowed">
+                Previous
+            </button>
+
+            <div id="dots-container" class="hidden sm:flex items-center gap-2"></div>
+
+            <span id="slide-counter" class="nav-counter text-sm font-bold text-slate-700 min-w-[44px] text-center">1 / 9</span>
+
+            <button id="next-btn" class="nav-btn px-4 py-1.5 rounded-full text-sm font-bold border border-[#1E2A38] bg-[#1E2A38] hover:bg-[#2B3B4E] text-white transition disabled:opacity-40 disabled:cursor-not-allowed">
+                Next
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        /*
+         * ==========================================================
+         * Generation Geniuses (عباقرة الجيل) Roster & Supervisor
+         * ----------------------------------------------------------
+         * To add future photos on GitHub Pages:
+         * 1. Upload the photo in the same folder as this HTML file.
+         * 2. Set the filename in the `image` property (e.g., 'AhmedEhab.jpg').
+         * 3. Update `bgGradient` to harmonize with the photo's background.
+         * 4. Set `isDark: true` if the gradient is dark so text turns white.
+         * ==========================================================
+         */
+        const students = [
+            {
+                id: 'ahmed-hany',
+                name: 'Ahmed Hany',
+                role: 'Student • Generation Geniuses',
+                image: 'AhmedHany.jpg',
+                // Harmonious cool waterfall gray-blue / teal-slate tint
+                bgGradient: 'linear-gradient(135deg, #525B63 0%, #3A4249 50%, #262C31 100%)',
+                isDark: true
+            },
+            {
+                id: 'ahmed-yasser',
+                name: 'Ahmed Yasser',
+                role: 'Student • Generation Geniuses',
+                image: 'AhmedYasser.jpeg',
+                // Harmonious warm indoor amber lighting gradient
+                bgGradient: 'radial-gradient(circle at 25% 25%, #7A5C36 0%, #4A3723 50%, #261D14 100%)',
+                isDark: true
+            },
+            {
+                id: 'ahmed-ehab',
+                name: 'Ahmed Ehab',
+                role: 'Student • Generation Geniuses',
+                image: '', // Add image filename here later
+                placeholder: 'Student Photo: Ahmed Ehab',
+                bgGradient: '#F8F9FA',
+                isDark: false
+            },
+            {
+                id: 'abdelrahman-sherif',
+                name: 'Abdelrahman Sherif',
+                role: 'Student • Generation Geniuses',
+                image: '', // Add image filename here later
+                placeholder: 'Student Photo: Abdelrahman Sherif',
+                bgGradient: '#F8F9FA',
+                isDark: false
+            },
+            {
+                id: 'hussein-ibrahim',
+                name: 'Hussein Ibrahim',
+                role: 'Student • Generation Geniuses',
+                image: '', // Add image filename here later
+                placeholder: 'Student Photo: Hussein Ibrahim',
+                bgGradient: '#F8F9FA',
+                isDark: false
+            }
+        ];
+
+        const supervisor = {
+            id: 'miss-amira',
+            name: 'Miss Amira',
+            role: 'Project Supervisor (ميس أميرة)',
+            image: '', // Add Miss Amira's photo filename here later
+            placeholder: 'Photo of Miss Amira (ميس أميرة)',
+            bgGradient: '#F8F9FA',
+            isDark: false
+        };
+
+        // DOM references for Slide 1
+        const studentsGrid = document.getElementById('students-grid');
+        const supervisorCard = document.getElementById('supervisor-card');
+        const dynamicBg = document.getElementById('dynamic-bg');
+        const heroWrapper = document.getElementById('hero-wrapper');
+        const navBar = document.getElementById('nav-bar');
+        const memberImage = document.getElementById('member-image');
+        const memberPlaceholder = document.getElementById('member-placeholder');
+        const placeholderText = document.getElementById('placeholder-text');
+        const imageOverlayCaption = document.getElementById('image-overlay-caption');
+        const captionRole = document.getElementById('caption-role');
+        const captionName = document.getElementById('caption-name');
+
+        let activeMemberId = null;
+
+        function showMember(member) {
+            activeMemberId = member.id;
+            document.querySelectorAll('.member-btn').forEach(btn => {
+                btn.classList.toggle('selected', btn.dataset.id === member.id);
+            });
+
+            if (member.image) {
+                memberImage.src = member.image;
+                memberImage.alt = member.name;
+                memberImage.onload = () => {
+                    memberImage.classList.remove('opacity-0', 'scale-105');
+                    memberImage.classList.add('opacity-100', 'scale-100');
+                    memberPlaceholder.classList.add('opacity-0');
+                    imageOverlayCaption.classList.remove('opacity-0');
+                };
+                memberImage.onerror = () => showPlaceholderOnly(member);
+
+                captionRole.textContent = member.role;
+                captionName.textContent = member.name;
+
+                if (currentSlide === 0) {
+                    dynamicBg.style.background = member.bgGradient;
+                    toggleDarkUI(member.isDark);
+                }
+            } else {
+                showPlaceholderOnly(member);
+            }
+        }
+
+        function showPlaceholderOnly(member) {
+            memberImage.classList.add('opacity-0', 'scale-105');
+            memberImage.classList.remove('opacity-100', 'scale-100');
+            imageOverlayCaption.classList.add('opacity-0');
+            memberPlaceholder.classList.remove('opacity-0');
+            placeholderText.textContent = member.placeholder || `Photo: ${member.name}`;
+
+            dynamicBg.style.background = '#F8F9FA';
+            toggleDarkUI(false);
+        }
+
+        function toggleDarkUI(isDark) {
+            heroWrapper.classList.toggle('hero-dark-mode', isDark);
+            navBar.firstElementChild.classList.toggle('nav-bar-dark', isDark);
+            if (isDark) {
+                navBar.firstElementChild.style.background = 'rgba(20, 26, 34, 0.52)';
+                navBar.firstElementChild.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+            } else {
+                navBar.firstElementChild.style.background = '';
+                navBar.firstElementChild.style.borderColor = '';
+            }
+        }
+
+        // Render student roster buttons
+        students.forEach(student => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.id = student.id;
+            btn.className = 'member-btn px-4 py-3 rounded-2xl border border-[#1E2A38]/15 bg-white text-[#1E2A38] font-bold text-sm shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 text-center';
+            btn.textContent = student.name;
+
+            btn.addEventListener('mouseenter', () => showMember(student));
+            btn.addEventListener('click', () => showMember(student));
+            btn.addEventListener('focus', () => showMember(student));
+            studentsGrid.appendChild(btn);
+        });
+
+        supervisorCard.addEventListener('mouseenter', () => showMember(supervisor));
+        supervisorCard.addEventListener('click', () => showMember(supervisor));
+
+        /*
+         * ==========================================================
+         * Slide Deck Navigation System (1–9)
+         * ==========================================================
+         */
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const slideCounter = document.getElementById('slide-counter');
+        const dotsContainer = document.getElementById('dots-container');
+        const sideDots = document.getElementById('side-dots');
+        const progressBar = document.getElementById('progress-bar');
+        let currentSlide = 0;
+
+        slides.forEach((_, idx) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'dot-btn' + (idx === 0 ? ' active' : '');
+            dot.setAttribute('aria-label', `Go to slide ${idx + 1}`);
+            dot.addEventListener('click', () => goToSlide(idx));
+            dotsContainer.appendChild(dot);
+
+            const sideDot = document.createElement('button');
+            sideDot.type = 'button';
+            sideDot.className = 'dot-btn' + (idx === 0 ? ' active' : '');
+            sideDot.setAttribute('aria-label', `Slide ${idx + 1}`);
+            sideDot.addEventListener('click', () => goToSlide(idx));
+            sideDots.appendChild(sideDot);
+        });
+
+        function goToSlide(index) {
+            if (index < 0 || index >= slides.length) return;
+
+            slides[currentSlide].classList.remove('active');
+            currentSlide = index;
+            slides[currentSlide].classList.add('active');
+
+            slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+            progressBar.style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+
+            document.querySelectorAll('#dots-container .dot-btn').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+            document.querySelectorAll('#side-dots .dot-btn').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+
+            if (currentSlide !== 0) {
+                dynamicBg.style.background = '#F8F9FA';
+                toggleDarkUI(false);
+            } else {
+                const currentMember = [...students, supervisor].find(m => m.id === activeMemberId);
+                if (currentMember && currentMember.image && !memberImage.classList.contains('opacity-0')) {
+                    dynamicBg.style.background = currentMember.bgGradient;
+                    toggleDarkUI(currentMember.isDark);
+                }
+            }
+        }
+
+        prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+        nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+            if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+        });
+
+        goToSlide(0);
+    </script>
+</body>
+</html>
